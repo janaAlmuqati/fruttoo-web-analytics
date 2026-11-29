@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Früttö - عصيرات طازجة{% endblock %}
+{% block page_name %}home{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">🌿 طازج يومياً</div>
+        <h1>
+            عصيرات طبيعية<br>
+            <span class="accent">لحظة واحدة</span>
+        </h1>
+        <p>
+            في Früttö نعصر لك أطيب العصيرات والسموذي الطبيعي
+            100% بدون سكر مضاف ولا مواد حافظة — كل رشفة طبيعية وطازجة.
+        </p>
+        <div class="hero-stats">
+            <div class="hero-stat"><strong>+15</strong><span>نوع عصير</span></div>
+            <div class="hero-stat"><strong>100%</strong><span>طبيعي</span></div>
+            <div class="hero-stat"><strong>-30</strong><span>دقيقة توصيل</span></div>
+        </div>
+        <div class="hero-buttons">
+            <a href="/menu" class="btn-primary">تصفح المنيو 🍹</a>
+            <a href="/about" class="btn-secondary">تعرف علينا</a>
+        </div>
+    </div>
+    <div class="hero-visual">🍊🥤</div>
+</section>
+
+<section class="features">
+    <div class="feature-card">
+        <div class="feature-icon">🌿</div>
+        <h3>طازج 100%</h3>
+        <p>كل العصيرات تُعصر أمامك طازجة يومياً من فواكه مختارة</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🚫</div>
+        <h3>بلا سكر مضاف</h3>
+        <p>حلاوة طبيعية من الفواكه بدون أي سكر صناعي أو مواد حافظة</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <h3>توصيل سريع</h3>
+        <p>نوصل طلبك في أقل من 30 دقيقة مباشرة لبابك</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">💰</div>
+        <h3>أسعار مناسبة</h3>
+        <p>جودة عالية بأسعار تناسب الجميع تبدأ من 10 ريال</p>
+    </div>
+</section>
+
+<section class="popular-section">
+    <h2>🔥 الأكثر طلباً</h2>
+    <p>العصيرات اللي كل الناس تحبها</p>
+
+    <div class="popular-grid">
+        {% for juice in popular_juices %}
+        <div class="popular-card {% if loop.index <= 3 %}featured{% endif %}">
+            {% if loop.index <= 3 %}
+            <span class="badge-hot">🔥 الأكثر طلباً</span>
+            {% endif %}
+            <img src="/static/images/{{ juice.image }}" alt="{{ juice.name }}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="emoji-fallback" style="display:none;">🧃</div>
+            <div class="popular-info">
+                <h3>{{ juice.name }}</h3>
+                <p>{{ juice.desc }}</p>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+                    <span class="price">{{ juice.price }} ريال</span>
+                    <button class="btn-add-small" onclick="addToCart({{ juice.id }}, '{{ juice.name }}', {{ juice.price }}, '{{ juice.image }}')" data-product-id="{{ juice.id }}">
+                        🛒 أضف
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <a href="/menu" class="btn-outline">عرض كل المنيو ←</a>
+</section>
+
+<!-- قسم واتساب -->
+<section class="whatsapp-section">
+    <div class="whatsapp-content">
+        <div class="whatsapp-icon">💬</div>
+        <div>
+            <h3>اطلب عبر واتساب</h3>
+            <p>تواصل معنا مباشرة وسنرد عليك فوراً</p>
+        </div>
+        <a href="https://wa.me/966532214092" target="_blank" class="btn-whatsapp">
+            واتساب 📲
+        </a>
+    </div>
+</section>
+
+{% endblock %}

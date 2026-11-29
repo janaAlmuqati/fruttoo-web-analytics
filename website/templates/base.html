@@ -1,0 +1,108 @@
+<!--
+==================================================
+Früttö - القالب الأساسي
+يحتوي على: شريط التنقل، السلة الجانبية، ذيل الصفحة
+و Google Analytics
+يربط ملفات CSS و JS الخارجية
+==================================================
+-->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Früttö - محل العصيرات الطازجة">
+    <title>{% block title %}Früttö{% endblock %}</title>
+
+    <!-- خط Tajawal من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- ===== ربط ملف التنسيقات الخارجي (CSS) ===== -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Google Analytics (يُفعَّل فقط عند ضبط GA_MEASUREMENT_ID) -->
+    {% if ga_measurement_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga_measurement_id }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ ga_measurement_id }}');
+    </script>
+    {% endif %}
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body data-page="{% block page_name %}unknown{% endblock %}">
+
+    <!-- ===== شريط التنقل العلوي ===== -->
+    <nav class="navbar">
+        <a href="/" class="nav-logo">🍊 Früttö</a>
+        <div class="nav-links" id="navLinks">
+            <a href="/" class="{% if request.path == '/' %}active{% endif %}">الرئيسية</a>
+            <a href="/menu" class="{% if request.path == '/menu' %}active{% endif %}">المنيو</a>
+            <a href="/about" class="{% if request.path == '/about' %}active{% endif %}">من نحن</a>
+            <a href="/contact" class="{% if request.path == '/contact' %}active{% endif %}">تواصل معنا</a>
+            <button class="cart-btn" onclick="openCart()">
+                🛒 السلة
+                <span class="cart-count" id="cartCount" style="display:none;">0</span>
+            </button>
+        </div>
+        <button class="hamburger" onclick="toggleMenu()">☰</button>
+    </nav>
+
+    <!-- ===== محتوى الصفحة ===== -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ===== سلة التسوق الجانبية ===== -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h2>🛒 سلة التسوق</h2>
+            <button class="cart-close" onclick="closeCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <div class="cart-empty" id="cartEmpty">
+                <span>🧃</span>
+                <p>السلة فارغة</p>
+            </div>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>المجموع:</span>
+                <strong id="cartTotal">0 ريال</strong>
+            </div>
+            <button class="btn-primary" id="cartCheckoutBtn" onclick="goToCheckout()" style="display:none;">
+                إتمام الطلب ←
+            </button>
+        </div>
+    </div>
+
+    <!-- ===== ذيل الصفحة ===== -->
+    <footer class="footer">
+        <div class="footer-logo">🍊 Früttö</div>
+        <p>عصيرات طبيعية 100% — مكة المكرمة 🌿</p>
+        <div class="footer-links">
+            <a href="/">الرئيسية</a>
+            <a href="/menu">المنيو</a>
+            <a href="/about">من نحن</a>
+            <a href="/contact">تواصل معنا</a>
+        </div>
+        <p style="margin:8px 0; font-size:13px; color:#aaa;">
+    <a href="https://wa.me/966532214092" style="color:#25d366; text-decoration:none;">💬 واتساب: 0532214092</a>
+    &nbsp;|&nbsp;
+    <a href="mailto:hello@pressed.sa" style="color:#aaa; text-decoration:none;">✉️ hello@pressed.sa</a>
+</p>
+<p class="footer-copy">جميع الحقوق محفوظة © Früttö 2025</p>
+    </footer>
+
+    <!-- ===== ربط ملف الجافاسكربت الخارجي (JS) ===== -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

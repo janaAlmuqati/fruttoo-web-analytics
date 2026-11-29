@@ -1,0 +1,151 @@
+<!--
+==================================================
+Früttö - صفحة إتمام الطلب
+تعرض: ملخص السلة + نموذج بيانات العميل
+يتضمن: تحقق من جانب العميل والخادم
+==================================================
+-->
+{% extends 'base.html' %}
+
+{% block title %}إتمام الطلب - Früttö{% endblock %}
+{% block page_name %}checkout{% endblock %}
+
+{% block content %}
+
+<!-- ترويسة الصفحة -->
+<section class="page-header">
+    <h1>🛒 إتمام الطلب</h1>
+    <p>أكمل بياناتك لتأكيد طلبك</p>
+</section>
+
+<!-- قسم إتمام الطلب -->
+
+<!-- مراحل الطلب -->
+<section style="max-width:700px; margin:0 auto 32px; padding:0 20px;">
+    <div class="order-track">
+        <div class="track-step active">
+            <div class="track-icon">🛒</div>
+            <span class="track-label">السلة</span>
+        </div>
+        <div class="track-step active">
+            <div class="track-icon">📝</div>
+            <span class="track-label">بياناتك</span>
+        </div>
+        <div class="track-step">
+            <div class="track-icon">✅</div>
+            <span class="track-label">تأكيد</span>
+        </div>
+        <div class="track-step">
+            <div class="track-icon">🚀</div>
+            <span class="track-label">توصيل</span>
+        </div>
+    </div>
+</section>
+
+<section class="checkout-section">
+    <!-- ملخص الطلب -->
+    <div class="order-summary" id="orderSummary">
+        <h3>📋 ملخص الطلب</h3>
+        <ul class="order-items-list" id="orderItemsList">
+            <!-- يتم ملؤها من الجافاسكربت -->
+        </ul>
+        <div class="order-total-row">
+            <span>المجموع الكلي:</span>
+            <span id="orderTotal">0 ريال</span>
+        </div>
+    </div>
+
+    <!-- نموذج بيانات العميل -->
+    <div class="form-container">
+        <h2>📝 بيانات التوصيل</h2>
+        <form id="orderForm" onsubmit="event.preventDefault(); submitOrder();">
+            <!-- حقل الاسم -->
+            <div class="form-group">
+                <label for="orderName">الاسم الكامل *</label>
+                <input type="text" id="orderName" placeholder="مثال: أحمد محمد"
+                       required minlength="3">
+                <div class="field-error" id="orderNameError"></div>
+            </div>
+
+            <!-- حقل الجوال -->
+            <div class="form-group">
+                <label for="orderPhone">رقم الجوال *</label>
+                <input type="tel" id="orderPhone" placeholder="مثال: 0512345678"
+                       required pattern="05[0-9]{8}">
+                <div class="field-error" id="orderPhoneError"></div>
+            </div>
+
+            <!-- حقل الإيميل -->
+            <div class="form-group">
+                <label for="orderEmail">البريد الإلكتروني *</label>
+                <input type="email" id="orderEmail" placeholder="مثال: ahmed@email.com"
+                       required>
+                <div class="field-error" id="orderEmailError"></div>
+            </div>
+
+            <!-- حقل المدينة -->
+            <div class="form-group">
+                <label for="orderCity">المدينة</label>
+                <select id="orderCity">
+                    <option value="">اختر المدينة</option>
+                    <option value="الرياض">الرياض</option>
+                    <option value="جدة">جدة</option>
+                    <option value="الدمام">الدمام</option>
+                    <option value="مكة">مكة</option>
+                    <option value="المدينة">المدينة</option>
+                    <option value="أبها">أبها</option>
+                    <option value="تبوك">تبوك</option>
+                    <option value="أخرى">مدينة أخرى</option>
+                </select>
+            </div>
+
+            <!-- حقل العنوان -->
+            <div class="form-group">
+                <label for="orderAddress">العنوان التفصيلي</label>
+                <input type="text" id="orderAddress" placeholder="الحي، الشارع، رقم المبنى">
+            </div>
+
+            <!-- حقل ملاحظات -->
+            <div class="form-group">
+                <label for="orderNotes">ملاحظات إضافية</label>
+                <textarea id="orderNotes" placeholder="أي ملاحظات أو طلبات خاصة..."></textarea>
+            </div>
+
+            <!-- زر إرسال الطلب -->
+            <button type="submit" class="btn-primary">تأكيد الطلب 🎉</button>
+        </form>
+
+        <!-- رسالة نجاح أو خطأ -->
+        <div id="formMessage" class="form-message"></div>
+    </div>
+</section>
+
+<!-- سكربت ملخص الطلب -->
+<script>
+    // ملء ملخص الطلب من السلة عند تحميل الصفحة
+    document.addEventListener('DOMContentLoaded', () => {
+        const itemsList = document.getElementById('orderItemsList');
+        const totalEl = document.getElementById('orderTotal');
+
+        if (cart.length === 0) {
+            // إذا السلة فارغة رجعه للمنيو
+            itemsList.innerHTML = '<li style="text-align:center; color:#999;">السلة فارغة</li>';
+            return;
+        }
+
+        // عرض كل عنصر في الملخص
+        let html = '';
+        cart.forEach(item => {
+            html += `<li>
+                <span>${item.name} × ${item.qty}</span>
+                <span>${item.price * item.qty} ريال</span>
+            </li>`;
+        });
+        itemsList.innerHTML = html;
+
+        // عرض المجموع الكلي
+        totalEl.textContent = getCartTotal() + ' ريال';
+    });
+</script>
+
+{% endblock %}

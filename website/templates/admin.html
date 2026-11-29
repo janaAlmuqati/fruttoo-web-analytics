@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}لوحة التحكم - Früttö{% endblock %}
+{% block page_name %}admin{% endblock %}
+
+{% block content %}
+
+{% if not is_admin %}
+<div class="admin-login-box">
+    <h2>🔐 لوحة التحكم</h2>
+    <p>أدخل كلمة المرور للدخول</p>
+    <form onsubmit="event.preventDefault(); adminLogin();">
+        <div class="form-group">
+            <label for="adminPassword">كلمة المرور</label>
+            <input type="password" id="adminPassword" placeholder="أدخل كلمة المرور" required>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%; justify-content:center; padding:14px;">
+            تسجيل الدخول
+        </button>
+    </form>
+</div>
+
+{% else %}
+<div class="admin-content">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:28px; flex-wrap:wrap; gap:12px;">
+        <h1 style="font-size:26px; font-weight:900; color:#2d2d2d;">📊 لوحة التحكم</h1>
+        <a href="/admin-logout" class="btn-danger" style="text-decoration:none;">تسجيل الخروج ←</a>
+    </div>
+
+    <!-- بطاقات الإحصائيات -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <h3>{{ total_orders }}</h3>
+            <p>إجمالي الطلبات</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <h3>{{ "%.0f"|format(total_sales) }} ر.س</h3>
+            <p>إجمالي المبيعات</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👁️</div>
+            <h3>{{ total_visits }}</h3>
+            <p>إجمالي الزيارات</p>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🆕</div>
+            <h3>{{ orders|selectattr('status', 'equalto', 'جديد')|list|length }}</h3>
+            <p>طلبات جديدة</p>
+        </div>
+    </div>
+
+    <!-- رسم بياني لحالات الطلبات -->
+    {% if total_orders > 0 %}
+    <div class="chart-container">
+        <h2 style="font-size:18px; font-weight:800; margin-bottom:20px;">📈 توزيع الطلبات</h2>
+        {% set new_count = orders|selectattr('status', 'equalto', 'جديد')|list|length %}
+        {% set prep_count = orders|selectattr('status', 'equalto', 'قيد التحضير')|list|length %}
+        {% set done_count = orders|selectattr('status', 'equalto', 'مكتمل')|list|length %}
+        
+        <div class="chart-bar-wrap">
+            <div class="chart-bar-label"><span>🆕 جديد</span><span>{{ new_count }}</span></div>
+            <div class="chart-bar-track">
+                <div class="chart-bar-fill" style="width:{{ (new_count / total_orders * 100)|int }}%; background:linear-gradient(90deg,#ff8c42,#ffb347);"></div>
+            </div>
+        </div>
+        <div class="chart-bar-wrap">
+            <div class="chart-bar-label"><span>⚙️ قيد التحضير</span><span>{{ prep_count }}</span></div>
+            <div class="chart-bar-track">
+                <div class="chart-bar-fill" style="width:{{ (prep_count / total_orders * 100)|int }}%; background:linear-gradient(90deg,#3498db,#74b9ff);"></div>
+            </div>
+        </div>
+        <div class="chart-bar-wrap">
+            <div class="chart-bar-label"><span>✅ مكتمل</span><span>{{ done_count }}</span></div>
+            <div class="chart-bar-track">
+                <div class="chart-bar-fill" style="width:{{ (done_count / total_orders * 100)|int }}%; background:linear-gradient(90deg,#06d6a0,#00b894);"></div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- جدول الطلبات -->
+    <div class="admin-table-container">
+        <div class="admin-table-header">
+            <h2>📋 الطلبات</h2>
+        </div>
+        {% if orders %}
+        <div style="overflow-x:auto;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>الاسم</th>
+                        <th>الجوال</th>
+                        <th>الطلب</th>
+                        <th>المبلغ</th>
+                        <th>الحالة</th>
+                        <th>التاريخ</th>
+                        <th>واتساب</th>
+                        <th>إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.id }}</td>
+                        <td>{{ order.name }}</td>
+                        <td>{{ order.phone }}</td>
+                        <td style="max-width:200px; font-size:12px;">{{ order.items }}</td>
+                        <td style="font-weight:700; color:#ff8c42;">{{ order.total }} ر.س</td>
+                        <td>
+                            <select onchange="updateOrderStatus({{ order.id }}, this.value)"
+                                    style="padding:4px 8px; border-radius:8px; border:2px solid #ffe0c2;
+                                           font-family:'Tajawal',Arial,sans-serif; font-size:12px; font-weight:600;
+                                           background:{% if order.status == 'جديد' %}#fff3e6{% elif order.status == 'قيد التحضير' %}#e8f4fd{% else %}#f0faf5{% endif %};
+                                           color:{% if order.status == 'جديد' %}#ff8c42{% elif order.status == 'قيد التحضير' %}#3498db{% else %}#06d6a0{% endif %};">
+                                <option value="جديد" {% if order.status == 'جديد' %}selected{% endif %}>جديد</option>
+                                <option value="قيد التحضير" {% if order.status == 'قيد التحضير' %}selected{% endif %}>قيد التحضير</option>
+                                <option value="مكتمل" {% if order.status == 'مكتمل' %}selected{% endif %}>مكتمل</option>
+                            </select>
+                        </td>
+                        <td style="font-size:12px;">{{ order.created_at }}</td>
+                        <td>
+                            <a href="https://wa.me/966{{ order.phone[1:] }}?text=مرحباً {{ order.name }}، طلبك رقم {{ order.id }} جاهز!" 
+                               target="_blank" style="font-size:20px; text-decoration:none;">💬</a>
+                        </td>
+                        <td>
+                            <form action="/delete-order/{{ order.id }}" method="POST"
+                                  onsubmit="return confirm('متأكد من حذف هذا الطلب؟');">
+                                <button type="submit" class="btn-danger btn-sm">حذف</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:40px; color:#999;"><p>لا توجد طلبات بعد</p></div>
+        {% endif %}
+    </div>
+
+    <!-- جدول رسائل التواصل -->
+    <div class="admin-table-container">
+        <div class="admin-table-header">
+            <h2>📩 رسائل التواصل</h2>
+        </div>
+        {% if messages %}
+        <div style="overflow-x:auto;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th><th>الاسم</th><th>الإيميل</th><th>الموضوع</th><th>الرسالة</th><th>التاريخ</th><th>إجراء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for msg in messages %}
+                    <tr>
+                        <td>{{ msg.id }}</td>
+                        <td>{{ msg.name }}</td>
+                        <td style="font-size:12px;">{{ msg.email }}</td>
+                        <td>{{ msg.subject or '-' }}</td>
+                        <td style="max-width:200px; font-size:12px;">{{ msg.message }}</td>
+                        <td style="font-size:12px;">{{ msg.created_at }}</td>
+                        <td>
+                            <form action="/delete-message/{{ msg.id }}" method="POST"
+                                  onsubmit="return confirm('متأكد من حذف هذه الرسالة؟');">
+                                <button type="submit" class="btn-danger btn-sm">حذف</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align:center; padding:40px; color:#999;"><p>لا توجد رسائل بعد</p></div>
+        {% endif %}
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}تواصل معنا - Früttö{% endblock %}
+{% block page_name %}contact{% endblock %}
+
+{% block content %}
+
+<section class="page-header">
+    <h1>📞 تواصل معنا</h1>
+    <p>نسعد بتواصلكم واستفساراتكم</p>
+</section>
+
+<section class="contact-section">
+    <div class="contact-grid">
+        <div class="contact-card">
+            <div class="contact-icon">📱</div>
+            <h3>اتصل بنا</h3>
+            <p><a href="tel:0532214092">0532214092</a></p>
+        </div>
+        <div class="contact-card">
+            <div class="contact-icon">💬</div>
+            <h3>واتساب</h3>
+            <p><a href="https://wa.me/966532214092" target="_blank">تواصل الآن</a></p>
+        </div>
+        <div class="contact-card">
+            <div class="contact-icon">📧</div>
+            <h3>راسلنا</h3>
+            <p><a href="mailto:hello@pressed.sa">hello@pressed.sa</a></p>
+        </div>
+        <div class="contact-card">
+            <div class="contact-icon">📍</div>
+            <h3>موقعنا</h3>
+            <p>مكة المكرمة - حي العوالي</p>
+        </div>
+        <div class="contact-card">
+            <div class="contact-icon">🕐</div>
+            <h3>ساعات العمل</h3>
+            <p>8 صباحاً - 12 منتصف الليل</p>
+        </div>
+    </div>
+
+    <!-- زر واتساب بارز -->
+    <div style="text-align:center; margin: 32px 0;">
+        <a href="https://wa.me/966532214092?text=مرحباً، أريد الاستفسار عن..." 
+           target="_blank" class="btn-whatsapp btn-whatsapp-lg">
+            💬 تواصل عبر واتساب مباشرة
+        </a>
+    </div>
+
+    <div class="form-container">
+        <h2>✉️ أرسل لنا رسالة</h2>
+        <form id="contactForm" onsubmit="event.preventDefault(); submitMessage();">
+            <div class="form-group">
+                <label for="contactName">الاسم الكامل</label>
+                <input type="text" id="contactName" placeholder="مثال: أحمد محمد" required minlength="3">
+                <div class="field-error" id="contactNameError"></div>
+            </div>
+            <div class="form-group">
+                <label for="contactEmail">البريد الإلكتروني</label>
+                <input type="email" id="contactEmail" placeholder="مثال: ahmed@gmail.com" required>
+                <div class="field-error" id="contactEmailError"></div>
+            </div>
+            <div class="form-group">
+                <label for="contactSubject">الموضوع</label>
+                <input type="text" id="contactSubject" placeholder="موضوع الرسالة (اختياري)">
+            </div>
+            <div class="form-group">
+                <label for="contactMessage">الرسالة</label>
+                <textarea id="contactMessage" placeholder="اكتب رسالتك هنا..." required minlength="10"></textarea>
+                <div class="field-error" id="contactMessageError"></div>
+            </div>
+            <button type="submit" class="btn-primary">إرسال الرسالة 📩</button>
+        </form>
+        <div id="formMessage" class="form-message"></div>
+    </div>
+</section>
+
+{% endblock %}

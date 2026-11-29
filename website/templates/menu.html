@@ -1,0 +1,84 @@
+<!--
+==================================================
+Früttö - صفحة المنيو
+تعرض: كل العصيرات مصنفة مع فلترة وإضافة للسلة
+==================================================
+-->
+{% extends 'base.html' %}
+
+{% block title %}المنيو - Früttö{% endblock %}
+{% block page_name %}menu{% endblock %}
+
+{% block content %}
+
+<!-- ترويسة الصفحة -->
+<section class="page-header">
+    <h1>🍹 المنيو</h1>
+    <p>كل العصيرات والسموذي الطازجة</p>
+</section>
+
+<!-- قسم المنيو -->
+<section class="menu-section">
+    <!-- أزرار فلترة التصنيفات -->
+    <div class="menu-filters">
+        <button class="filter-btn active" data-category="all" onclick="filterMenu('all')">الكل</button>
+        {% for cat in categories %}
+        <button class="filter-btn" data-category="{{ cat }}" onclick="filterMenu('{{ cat }}')">
+            {{ cat }}
+        </button>
+        {% endfor %}
+    </div>
+
+    <!-- عرض المنتجات حسب التصنيف -->
+    {% for cat in categories %}
+    <div class="category-section" data-category="{{ cat }}">
+        <!-- عنوان التصنيف -->
+        <h2 class="menu-category-title">
+            {% if cat == 'عصيرات طازجة' %}🍊
+            {% elif cat == 'سموذي' %}🥤
+            {% elif cat == 'مشروبات خاصة' %}🍸
+            {% elif cat == 'عصيرات صحية' %}🥬
+            {% endif %}
+            {{ cat }}
+        </h2>
+
+        <!-- شبكة المنتجات -->
+        <div class="menu-grid">
+            {% for juice in juices %}
+            {% if juice.category == cat %}
+            <div class="menu-card" data-category="{{ juice.category }}">
+                <!-- شارة الأكثر طلباً -->
+                {% if juice.popular %}
+                <div class="popular-ribbon">🔥 الأكثر طلباً</div>
+                {% endif %}
+
+                <!-- صورة المنتج مع بديل -->
+                <img src="/static/images/{{ juice.image }}" alt="{{ juice.name }}"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="emoji-fallback" style="display:none;">🧃</div>
+
+                <!-- معلومات المنتج -->
+                <div class="menu-card-body">
+                    <div class="menu-card-header">
+                        <h3>{{ juice.name }}</h3>
+                        <span class="menu-price">{{ juice.price }} ر.س</span>
+                    </div>
+                    <p>{{ juice.desc }}</p>
+                    <div class="menu-card-actions">
+                        <span class="tag">{{ juice.category }}</span>
+                        <button class="btn-add-cart"
+                                data-product-id="{{ juice.id }}"
+                                onclick="addToCart({{ juice.id }}, '{{ juice.name }}', {{ juice.price }}, '{{ juice.image }}')">
+                            🛒 أضف للسلة
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+{% endblock %}
